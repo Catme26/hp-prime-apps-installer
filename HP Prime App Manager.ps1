@@ -1,21 +1,20 @@
 
-# Enforce the script to run in Single Threaded Apartment mode (STA Mode) for WPF UI
 if ([System.Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
     Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$PSCommandPath`""
     Exit
 }
 
-# Import essential system components for presentation framework
+
 [void][System.Reflection.Assembly]::LoadWithPartialName("PresentationFramework")
 [void][System.Reflection.Assembly]::LoadWithPartialName("PresentationCore")
 [void][System.Reflection.Assembly]::LoadWithPartialName("WindowsBase")
 [void][System.Reflection.Assembly]::LoadWithPartialName("System.Xaml")
 
-# Default global path for the HP Prime emulator/connectivity kit
+
 $userProfile = $env:USERPROFILE
 $targetBase = "$userProfile\Documents\HP Prime\Calculators\Prime"
 
-# UI Design in XAML with programmatically rendered vector paths for icons
+
 $xamlText = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -55,8 +54,8 @@ $xamlText = @"
 
         <Grid Grid.Row="2" Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
-                <Grid.ColumnDefinitions Width="*"/>
-                <Grid.ColumnDefinitions Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             
             <Button Name="btnOpenFolder" Grid.Column="0" Margin="0,0,7,0" Height="35" Background="#EAECEE" Cursor="Hand">
@@ -91,12 +90,12 @@ $xamlText = @"
 </Window>
 "@
 
-# Safe parsing of XAML markup strings into visual runtime objects
+
 $stringReader = New-Object System.IO.StringReader($xamlText)
 $xmlReader = [System.Xml.XmlReader]::Create($stringReader)
 $form = [Windows.Markup.XamlReader]::Load($xmlReader)
 
-# Mapping variables to form elements to integrate back-end logic
+
 $txtPath = $form.FindName("txtPath")
 $btnBrowse = $form.FindName("btnBrowse")
 $btnInstall = $form.FindName("btnInstall")
@@ -108,7 +107,7 @@ $statusLabel = $form.FindName("statusLabel")
 
 $script:appsToInstall = @()
 
-# Function to parse and display installed directory applications
+
 function Update-InstalledApps {
     $cmbApps.Items.Clear()
     if (Test-Path $targetBase) {
@@ -131,10 +130,10 @@ function Update-InstalledApps {
     }
 }
 
-# Run populate routine instantly upon visual tree render
+
 $form.Add_Loaded({ Update-InstalledApps })
 
-# Browse Button Click Event Handler
+
 $btnBrowse.Add_Click({
     $folderBrowser = New-Object -ComObject Shell.Application
     $folder = $folderBrowser.BrowseForFolder(0, "Select the folder that contains your .hpappdir applications", 0, 0)
@@ -159,7 +158,7 @@ $btnBrowse.Add_Click({
     }
 })
 
-# Install Button Click Event Handler
+
 $btnInstall.Add_Click({
     if ($script:appsToInstall.Count -eq 0) { return }
     try {
@@ -184,7 +183,7 @@ $btnInstall.Add_Click({
     }
 })
 
-# Delete Button Click Event Handler
+
 $btnDelete.Add_Click({
     if ($cmbApps.SelectedItem -eq $null) { return }
     $selectedApp = $cmbApps.SelectedItem.ToString()
@@ -198,20 +197,18 @@ $btnDelete.Add_Click({
     }
 })
 
-# Open Explorer Folder Event Handler
+
 $btnOpenFolder.Add_Click({
     if (Test-Path $targetBase) {
         Invoke-Item $targetBase
     }
 })
 
-# Manual Data Refresh Event Handler
+
 $btnRefresh.Add_Click({
     Update-InstalledApps
     $statusLabel.Text = "Application list refreshed."
 })
 
-# Official structural launch of the graphical interface
-[void]$form.ShowDialog()
 
-```
+[void]$form.ShowDialog()
